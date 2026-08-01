@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Test Automation Platform</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🧪</span>
+    <div>
+      <h1>AI Test Automation</h1>
+      <p>Plain English in. Playwright tests, screenshots and reports out.</p>
+    </div>
+  </div>
+  <div class="chips" id="health">
+    <span class="chip loading">checking environment…</span>
+  </div>
+</header>
+
+<main class="grid">
+
+  <!-- ------------------------------------------------ form -->
+  <section class="panel">
+    <h2>1 · Target application</h2>
+    <form id="runForm">
+      <label>Application URL
+        <input name="base_url" type="text" placeholder="https://www.saucedemo.com" required>
+      </label>
+      <div class="row">
+        <label>Test username
+          <input name="username" type="text" autocomplete="off" placeholder="standard_user">
+        </label>
+        <label>Test password
+          <input name="password" type="password" autocomplete="new-password" placeholder="••••••••">
+        </label>
+      </div>
+      <p class="hint">Credentials are passed to the browser as environment variables and are never written into the generated code or the report.</p>
+
+      <h2>2 · What should be tested?</h2>
+      <label>Requirements in plain English (or paste a PRD)
+        <textarea name="requirements" rows="11" placeholder="Test case: Successful login
+1. Go to the login page
+2. Enter {{username}} in the Username field
+3. Enter {{password}} in the Password field
+4. Click the Login button
+5. The url should contain /inventory
+6. Verify that 'Products' is displayed
+
+Test case: Login fails with a bad password
+1. Go to the login page
+2. Enter {{username}} in the Username field
+3. Enter 'wrong-password' in the Password field
+4. Click Login
+5. Should see 'Username and password do not match'"></textarea>
+      </label>
+
+      <h2>3 · Test data <span class="opt">optional</span></h2>
+      <label class="drop" id="drop">
+        <input type="file" name="excel" id="excel" accept=".xlsx,.xlsm,.xltx" hidden>
+        <span id="dropText">Drop an Excel sheet here, or click to browse<br>
+          <small>Columns named <code>Steps</code> become whole test cases; any other columns become data sets.</small></span>
+      </label>
+
+      <details class="adv">
+        <summary>Advanced options</summary>
+        <div class="row">
+          <label>Browser
+            <select name="browser">
+              <option value="chromium">Chromium</option>
+              <option value="firefox">Firefox</option>
+              <option value="webkit">WebKit / Safari</option>
+            </select>
+          </label>
+          <label>Screenshots
+            <select name="screenshots">
+              <option value="every-step">Every step</option>
+              <option value="on-failure">Only on failure</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
+        </div>
+        <div class="row checks">
+          <label class="inline"><input type="checkbox" name="headless" checked> Run headless (silently in the background)</label>
+          <label class="inline"><input type="checkbox" name="dry_run"> Dry run — generate the script only, don't execute</label>
+        </div>
+      </details>
+
+      <button class="run" id="runBtn" type="submit">Run tests</button>
+    </form>
+  </section>
+
+  <!-- ------------------------------------------------ live -->
+  <section class="panel">
+    <div class="livehead">
+      <h2>Live run</h2>
+      <span class="chip" id="runState">idle</span>
+    </div>
+
+    <ol class="stages" id="stages">
+      <li data-stage="parse">Reading requirements</li>
+      <li data-stage="plan">Designing test cases</li>
+      <li data-stage="generate">Writing Playwright scripts</li>
+      <li data-stage="setup">Preparing the browser</li>
+      <li data-stage="execute">Executing tests</li>
+      <li data-stage="excel">Updating the spreadsheet</li>
+      <li data-stage="report">Building the report</li>
+    </ol>
+
+    <div class="bar"><div id="barFill"></div></div>
+    <pre class="console" id="console">Waiting for a run…</pre>
+
+    <div class="results" id="results" hidden>
+      <div class="scores">
+        <div><span id="sTotal">0</span><small>tests</small></div>
+        <div class="pass"><span id="sPass">0</span><small>passed</small></div>
+        <div class="fail"><span id="sFail">0</span><small>failed</small></div>
+        <div><span id="sTime">0s</span><small>duration</small></div>
+      </div>
+      <div class="actions">
+        <a id="linkReport" class="btn primary" target="_blank" rel="noopener">Open HTML report</a>
+        <a id="linkExcel" class="btn" download>Download spreadsheet</a>
+        <a id="linkSpec" class="btn" target="_blank" rel="noopener">View generated spec</a>
+      </div>
+      <iframe id="preview" title="Test report preview"></iframe>
+    </div>
+  </section>
+</main>
+
+<section class="panel history">
+  <h2>Recent runs</h2>
+  <table id="historyTable">
+    <thead><tr><th>Run</th><th>Application</th><th>Started</th><th>Result</th><th>Duration</th><th></th></tr></thead>
+    <tbody><tr><td colspan="6" class="muted">No runs yet.</td></tr></tbody>
+  </table>
+</section>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+Test case: Successful login with valid credentials
+Priority: critical
+1. Go to the login page
+2. Enter {{username}} in the Username field
+3. Enter {{password}} in the Password field
+4. Click the Login button
+5. The url should contain /inventory.html
+6. Verify that "Products" is displayed
+
+Test case: Login is rejected with a wrong password
+Priority: high
+1. Go to the login page
+2. Enter {{username}} in the Username field
+3. Enter "wrong_password" in the Password field
+4. Click the Login button
+5. Should see "Username and password do not match"
+
+Test case: Password is mandatory
+Priority: medium
+1. Go to the login page
+2. Enter {{username}} in the Username field
+3. Click the Login button
+4. Should see "Password is required"
+
+Test case: A product can be added to the cart
+Priority: high
+1. Go to the login page
+2. Enter {{username}} in the Username field
+3. Enter {{password}} in the Password field
+4. Click the Login button
+5. Click "Add to cart"
+6. Verify that "Remove" is displayed

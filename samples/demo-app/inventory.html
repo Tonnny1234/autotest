@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Shop · Products</title>
+<style>
+  body{margin:0;background:#0f1420;color:#e8ecf5;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 26px;border-bottom:1px solid #2a3450}
+  h1{font-size:20px;margin:0}
+  .cart{background:#1c2438;border:1px solid #2a3450;border-radius:9px;padding:7px 13px;font-weight:700}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;padding:26px;max-width:1000px;margin:0 auto}
+  .item{background:#161d2e;border:1px solid #2a3450;border-radius:13px;padding:18px}
+  .item h3{margin:0 0 6px;font-size:16px}
+  .price{color:#3ddc97;font-weight:700;margin-bottom:12px}
+  button{width:100%;padding:9px;border:0;border-radius:8px;background:#6ea8fe;color:#06121f;font-weight:700;cursor:pointer}
+  button.added{background:#ff6b6b}
+</style>
+</head>
+<body>
+  <header>
+    <h1>Products</h1>
+    <span class="cart" id="shopping_cart_link" data-testid="cart">Cart: <b id="count">0</b></span>
+  </header>
+  <main id="list"></main>
+<script>
+  var items = [
+    { name: 'Sauce Labs Backpack', price: '$29.99' },
+    { name: 'Sauce Labs Bike Light', price: '$9.99' },
+    { name: 'Sauce Labs Bolt T-Shirt', price: '$15.99' },
+    { name: 'Sauce Labs Fleece Jacket', price: '$49.99' }
+  ];
+  var count = 0;
+  document.getElementById('list').innerHTML = items.map(function (i, n) {
+    return '<div class="item"><h3>' + i.name + '</h3><div class="price">' + i.price + '</div>' +
+           '<button data-n="' + n + '">Add to cart</button></div>';
+  }).join('');
+  document.getElementById('list').addEventListener('click', function (e) {
+    if (e.target.tagName !== 'BUTTON') return;
+    var added = e.target.classList.toggle('added');
+    e.target.textContent = added ? 'Remove' : 'Add to cart';
+    count += added ? 1 : -1;
+    document.getElementById('count').textContent = count;
+  });
+</script>
+</body>
+</html>

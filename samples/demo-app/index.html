@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Shop · Sign in</title>
+<style>
+  body{margin:0;background:#0f1420;color:#e8ecf5;display:grid;place-items:center;min-height:100vh;
+       font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  .card{background:#161d2e;border:1px solid #2a3450;border-radius:16px;padding:34px;width:340px}
+  h1{margin:0 0 22px;font-size:21px}
+  label{display:block;font-size:12px;color:#94a0bb;margin-bottom:14px;font-weight:600}
+  input{width:100%;margin-top:6px;padding:10px 12px;border-radius:9px;border:1px solid #2a3450;
+        background:#1c2438;color:#e8ecf5;font:inherit}
+  button{width:100%;padding:11px;border:0;border-radius:9px;background:#6ea8fe;color:#06121f;
+         font-weight:700;font-size:15px;cursor:pointer}
+  .error{background:#3a1b22;border:1px solid #ff6b6b;color:#ff9b9b;padding:9px 11px;border-radius:8px;
+         font-size:13px;margin-bottom:14px}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Demo Shop</h1>
+    <div id="err" class="error" hidden></div>
+    <form id="loginForm">
+      <label>Username<input name="username" id="username" placeholder="Username" autocomplete="username"></label>
+      <label>Password<input name="password" id="password" type="password" placeholder="Password" autocomplete="current-password"></label>
+      <button id="login" type="submit">Login</button>
+    </form>
+  </div>
+<script>
+  var VALID = { demo_user: 'demo_pass', standard_user: 'secret_sauce' };
+  var LOCKED = 'locked_user';
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = document.getElementById('username').value.trim();
+    var p = document.getElementById('password').value;
+    var err = document.getElementById('err');
+    function fail(msg) { err.textContent = msg; err.hidden = false; }
+    if (!u) return fail('Username is required');
+    if (!p) return fail('Password is required');
+    if (u === LOCKED) return fail('Sorry, this user has been locked out');
+    if (VALID[u] !== p) return fail('Username and password do not match');
+    sessionStorage.setItem('user', u);
+    location.href = 'inventory.html';
+  });
+</script>
+</body>
+</html>

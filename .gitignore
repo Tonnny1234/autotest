@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+runs/
+runner/node_modules/
+runner/tests/
+runner/test-results/
+runner/playwright-report/
+samples/*.xlsx
+.DS_Store
+.pytest_cache/

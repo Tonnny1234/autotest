@@ -1,0 +1,62 @@
+# ---------------------------------------------------------------------------
+# Caddy gets a real certificate from Let's Encrypt automatically, as long as
+# SITE_ADDRESS is a domain that resolves to this server and ports 80/443 are open.
+#
+# For a purely internal box use:  SITE_ADDRESS=http://tests.internal
+# (the http:// prefix tells Caddy to skip TLS entirely).
+# ---------------------------------------------------------------------------
+{
+	# Uncomment while testing so you don't hit Let's Encrypt rate limits:
+	# acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+{$SITE_ADDRESS} {
+	encode gzip
+
+	# --- password wall ------------------------------------------------------
+	# The app has no login of its own; this is what stands between the internet
+	# and a service that launches browsers. Generate the hash with:
+	#   docker run --rm caddy:2-alpine caddy hash-password --plaintext 'your-password'
+	basic_auth {
+		{$BASIC_AUTH_USER} {$BASIC_AUTH_HASH}
+	}
+
+	# --- live run log (Server-Sent Events) ----------------------------------
+	# Buffering would hold the log until the run finished, so stream it raw.
+	@sse path_regexp ^/api/runs/[^/]+/events$
+	handle @sse {
+		reverse_proxy app:8000 {
+			flush_interval -1
+			transport http {
+				response_header_timeout 30m
+				read_timeout 30m
+			}
+		}
+	}
+
+	# --- everything else ----------------------------------------------------
+	handle {
+		reverse_proxy app:8000 {
+			# a long suite can take a while before the response completes
+			transport http {
+				response_header_timeout 15m
+				read_timeout 15m
+			}
+		}
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 20mb
+			roll_keep 5
+		}
+	}
+}

@@ -1,0 +1,28 @@
+# ---------------------------------------------------------------------------
+# Local-only stack: no domain, no TLS, no password. Just the app on :8000.
+#
+#   docker compose -f docker/compose.local.yml up --build
+#   open http://127.0.0.1:8000
+# ---------------------------------------------------------------------------
+services:
+  app:
+    build:
+      context: ..
+      args:
+        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-1.62.1}
+    image: autotest-platform:latest
+    environment:
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      RUNS_DIR: /data/runs
+      HEADLESS: "true"
+    # To test against something running on your own machine (the bundled demo
+    # app, or your dev server), enter http://host.docker.internal:8899 as the
+    # URL in the UI - the container resolves it back to the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./../runs:/data/runs
+    shm_size: "1gb"
+    ipc: host

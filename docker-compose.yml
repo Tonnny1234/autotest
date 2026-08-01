@@ -1,0 +1,83 @@
+# ---------------------------------------------------------------------------
+# Production stack:  Caddy (HTTPS + password) -> app (FastAPI + Playwright)
+#
+#   cp .env.example .env      # then edit it
+#   docker compose up -d --build
+#
+# Optional local AI:  docker compose --profile ollama up -d
+# ---------------------------------------------------------------------------
+services:
+
+  app:
+    build:
+      context: .
+      args:
+        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-1.62.1}
+    image: autotest-platform:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RUNS_DIR: /data/runs
+      # inside the compose network Ollama is reachable by service name
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+      HEADLESS: "true"
+    volumes:
+      - runs:/data
+    # Chromium needs more than Docker's default 64 MB of shared memory,
+    # and Playwright recommends host IPC to stop Chrome running out of it.
+    shm_size: "1gb"
+    ipc: host
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+    expose:
+      - "8000"
+    # No ports: mapping - only Caddy talks to it. For a quick local run
+    # without TLS, uncomment:
+    # ports:
+    #   - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      # set both in .env - see DEPLOY.md for generating the hash
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS in .env}
+      BASIC_AUTH_USER: ${BASIC_AUTH_USER:?set BASIC_AUTH_USER in .env}
+      BASIC_AUTH_HASH: ${BASIC_AUTH_HASH:?set BASIC_AUTH_HASH in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # --- optional: fully local LLM, nothing leaves the box --------------------
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama
+    expose:
+      - "11434"
+    deploy:
+      resources:
+        limits:
+          memory: 8g
+
+volumes:
+  runs:
+  caddy_data:
+  caddy_config:
+  ollama:

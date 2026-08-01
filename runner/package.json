@@ -1,0 +1,17 @@
+{
+  "name": "autotest-runner",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Playwright execution layer for the AI Test Automation Platform",
+  "scripts": {
+    "install-browsers": "playwright install chromium",
+    "test": "playwright test",
+    "test:headed": "playwright test --headed"
+  },
+  "comment": "Pin @playwright/test exactly - PLAYWRIGHT_VERSION in the Dockerfile must match it.",
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "@types/node": "^22.7.0",
+    "typescript": "^5.6.0"
+  }
+}

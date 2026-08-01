@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Report · {{ summary.run_id }}</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#161d2e; --panel-2:#1c2438; --line:#2a3450;
+    --fg:#e8ecf5; --muted:#94a0bb;
+    --pass:#3ddc97; --fail:#ff6b6b; --skip:#ffc857; --accent:#6ea8fe;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f5f7fb; --panel:#fff; --panel-2:#f0f3f9; --line:#e2e8f2;
+           --fg:#131a2b; --muted:#5b6982; --accent:#2563eb; --pass:#12a35f; --fail:#d92d20; --skip:#b45309; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:32px 22px 80px}
+  header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{color:var(--muted);font-size:13.5px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;letter-spacing:.02em}
+  .pill.passed{background:color-mix(in srgb,var(--pass) 18%,transparent);color:var(--pass)}
+  .pill.failed,.pill.timedOut{background:color-mix(in srgb,var(--fail) 18%,transparent);color:var(--fail)}
+  .pill.skipped{background:color-mix(in srgb,var(--skip) 18%,transparent);color:var(--skip)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:26px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .card .v{font-size:28px;font-weight:700;margin-top:6px}
+  .v.pass{color:var(--pass)} .v.fail{color:var(--fail)} .v.skip{color:var(--skip)}
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}
+  @media (max-width:860px){ .layout{grid-template-columns:1fr} }
+  .donut{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .meta{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:14px;font-size:13px}
+  .meta div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .meta div:last-child{border:0}
+  .meta span:first-child{color:var(--muted)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .toolbar button{background:var(--panel);border:1px solid var(--line);color:var(--fg);
+      padding:7px 14px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+  .toolbar button.active{border-color:var(--accent);color:var(--accent)}
+  .case{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden}
+  .case.failed{border-left:4px solid var(--fail)}
+  .case.passed{border-left:4px solid var(--pass)}
+  .case.skipped{border-left:4px solid var(--skip)}
+  .case > summary{cursor:pointer;list-style:none;padding:15px 18px;display:flex;gap:12px;align-items:center}
+  .case > summary::-webkit-details-marker{display:none}
+  .case > summary:hover{background:var(--panel-2)}
+  .cid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted)}
+  .ctitle{font-weight:600;flex:1;min-width:0}
+  .dur{color:var(--muted);font-size:12.5px;white-space:nowrap}
+  .body{padding:4px 18px 18px;border-top:1px solid var(--line)}
+  .err{background:color-mix(in srgb,var(--fail) 10%,transparent);border:1px solid color-mix(in srgb,var(--fail) 35%,transparent);
+       color:var(--fail);padding:11px 13px;border-radius:9px;font-family:ui-monospace,Menlo,monospace;
+       font-size:12.5px;white-space:pre-wrap;overflow-x:auto;margin:14px 0}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+  th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.07em}
+  td.num{width:44px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .shot{width:132px;height:82px;object-fit:cover;object-position:top;border-radius:7px;border:1px solid var(--line);cursor:zoom-in;display:block}
+  .gallery{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .lb{position:fixed;inset:0;background:rgba(3,6,14,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:26px}
+  .lb.open{display:flex}
+  .lb img{max-width:96%;max-height:88%;border-radius:10px;box-shadow:0 22px 60px rgba(0,0,0,.6)}
+  .lb .cap{position:absolute;bottom:18px;color:#cbd5e1;font-size:13px}
+  .empty{color:var(--muted);padding:26px;text-align:center}
+  footer{margin-top:34px;color:var(--muted);font-size:12.5px;text-align:center}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+  details.spec{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  details.spec pre{overflow:auto;max-height:460px;background:var(--panel-2);padding:14px;border-radius:9px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Automated Test Report</h1>
+      <div class="sub">
+        <code>{{ summary.run_id }}</code> ·
+        <a href="{{ summary.base_url }}" style="color:var(--accent)">{{ summary.base_url }}</a> ·
+        {{ summary.started_at }}
+      </div>
+    </div>
+    <div>
+      <span class="pill {{ 'passed' if summary.failed == 0 else 'failed' }}">
+        {{ 'ALL TESTS PASSED' if summary.failed == 0 else (summary.failed|string + ' FAILED') }}
+      </span>
+    </div>
+  </header>
+
+  <div class="cards">
+    <div class="card"><div class="k">Test cases</div><div class="v">{{ summary.total }}</div></div>
+    <div class="card"><div class="k">Passed</div><div class="v pass">{{ summary.passed }}</div></div>
+    <div class="card"><div class="k">Failed</div><div class="v fail">{{ summary.failed }}</div></div>
+    <div class="card"><div class="k">Skipped</div><div class="v skip">{{ summary.skipped }}</div></div>
+    <div class="card"><div class="k">Duration</div><div class="v">{{ '%.1f'|format(summary.duration_ms / 1000) }}s</div></div>
+    <div class="card"><div class="k">Steps</div><div class="v">{{ total_steps }}</div></div>
+  </div>
+
+  <div class="layout">
+    <aside>
+      <div class="donut">
+        {% set pct = (summary.passed / summary.total * 100) if summary.total else 0 %}
+        <svg viewBox="0 0 42 42" width="150" height="150">
+          <circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--line)" stroke-width="5"></circle>
+          <circle cx="21" cy="21" r="15.9" fill="none"
+                  stroke="{{ 'var(--pass)' if summary.failed == 0 else 'var(--accent)' }}" stroke-width="5"
+                  stroke-dasharray="{{ '%.1f'|format(pct) }} {{ '%.1f'|format(100 - pct) }}"
+                  stroke-dashoffset="25" stroke-linecap="round"></circle>
+          <text x="21" y="21.6" text-anchor="middle" font-size="7.5" font-weight="700"
+                fill="var(--fg)">{{ '%.0f'|format(pct) }}%</text>
+          <text x="21" y="27" text-anchor="middle" font-size="3.2" fill="var(--muted)">PASS RATE</text>
+        </svg>
+      </div>
+      <div class="meta">
+        <div><span>Engine</span><b>{{ summary.generated_by }}</b></div>
+        <div><span>Provider</span><b>{{ summary.provider }}</b></div>
+        <div><span>Model</span><b>{{ summary.model or '—' }}</b></div>
+        <div><span>Browser</span><b>{{ browser }}</b></div>
+        <div><span>Finished</span><b>{{ summary.finished_at }}</b></div>
+        {% if summary.excel_path %}<div><span>Spreadsheet</span><b><a style="color:var(--accent)" href="{{ summary.excel_path }}">download</a></b></div>{% endif %}
+      </div>
+    </aside>
+
+    <main>
+      <div class="toolbar">
+        <button class="active" data-filter="all">All ({{ summary.total }})</button>
+        <button data-filter="failed">Failed ({{ summary.failed }})</button>
+        <button data-filter="passed">Passed ({{ summary.passed }})</button>
+        <button data-filter="skipped">Skipped ({{ summary.skipped }})</button>
+        <button id="expand">Expand all</button>
+      </div>
+
+      {% if not summary.cases %}
+        <div class="card empty">No test cases were executed.</div>
+      {% endif %}
+
+      {% for case in summary.cases %}
+      <details class="case {{ case.status }}" data-status="{{ case.status }}" {% if case.status != 'passed' %}open{% endif %}>
+        <summary>
+          <span class="pill {{ case.status }}">{{ case.status|upper }}</span>
+          <span class="cid">{{ case.case_id }}</span>
+          <span class="ctitle">{{ case.title }}</span>
+          <span class="dur">{{ '%.2f'|format(case.duration_ms / 1000) }}s · {{ case.steps|length }} steps</span>
+        </summary>
+        <div class="body">
+          {% if case.error %}<div class="err">{{ case.error }}</div>{% endif %}
+          <table>
+            <thead><tr><th>#</th><th>Step</th><th>Result</th><th>Time</th><th>Screenshot</th></tr></thead>
+            <tbody>
+            {% for step in case.steps %}
+              <tr>
+                <td class="num">{{ '%02d'|format(step.index) }}</td>
+                <td>
+                  {{ step.title }}
+                  {% if step.error %}<div class="err" style="margin:8px 0 0">{{ step.error }}</div>{% endif %}
+                </td>
+                <td><span class="pill {{ step.status }}">{{ step.status|upper }}</span></td>
+                <td class="dur">{{ '%.2f'|format(step.duration_ms / 1000) }}s</td>
+                <td>
+                  {% if step.screenshot %}
+                    <img class="shot" loading="lazy" src="screenshots/{{ step.screenshot }}"
+                         alt="{{ step.title }}" data-cap="{{ case.case_id }} · step {{ step.index }}: {{ step.title }}">
+                  {% else %}<span class="dur">—</span>{% endif %}
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="5" class="empty">No steps were recorded for this test.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      {% endfor %}
+
+      {% if spec_code %}
+      <details class="spec">
+        <summary style="cursor:pointer;font-weight:600">Generated Playwright spec</summary>
+        <pre><code>{{ spec_code }}</code></pre>
+      </details>
+      {% endif %}
+    </main>
+  </div>
+
+  <footer>Generated by the AI Test Automation Platform · {{ summary.finished_at }}</footer>
+</div>
+
+<div class="lb" id="lb"><img id="lbimg" alt=""><div class="cap" id="lbcap"></div></div>
+
+<script>
+  document.querySelectorAll('.toolbar [data-filter]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.toolbar [data-filter]').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var want = btn.dataset.filter;
+      document.querySelectorAll('.case').forEach(function (c) {
+        var s = c.dataset.status;
+        var show = want === 'all' || s === want || (want === 'failed' && s === 'timedOut');
+        c.style.display = show ? '' : 'none';
+      });
+    });
+  });
+
+  var expand = document.getElementById('expand');
+  expand.addEventListener('click', function () {
+    var opening = expand.textContent.indexOf('Expand') === 0;
+    document.querySelectorAll('.case').forEach(function (c) { c.open = opening; });
+    expand.textContent = opening ? 'Collapse all' : 'Expand all';
+  });
+
+  var lb = document.getElementById('lb'), lbimg = document.getElementById('lbimg'), lbcap = document.getElementById('lbcap');
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.classList && t.classList.contains('shot')) {
+      lbimg.src = t.src; lbcap.textContent = t.dataset.cap || ''; lb.classList.add('open');
+    } else if (lb.classList.contains('open')) {
+      lb.classList.remove('open');
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>
